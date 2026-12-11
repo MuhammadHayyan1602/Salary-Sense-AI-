@@ -61,11 +61,6 @@ Scores come from a 20% test set (357 people) that the model never saw during tra
 
 Your own numbers may differ slightly if you use other library versions.
 
-| | |
-|---|---|
-| ![Model comparison](outputs/figures/06_model_comparison.png) | ![Actual vs predicted](outputs/figures/07_actual_vs_predicted.png) |
-| ![Feature importance](outputs/figures/09_feature_importance.png) | ![K-Means bands](outputs/figures/11_kmeans_clusters.png) |
-
 ## How to run
 
 You need **Python 3.10 or newer** and an internet connection for the first install. Training takes about one minute and no GPU is needed.
