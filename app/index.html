@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SalarySense AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#edf0f4; --surface:#ffffff; --ink:#13213c; --muted:#5a6b84; --line:#d5dce6;
+  --accent:#0e8a6b; --accent-ink:#064f3c; --accent-soft:#e1f3ee; --range:#e3a72f; --danger:#b3261e;
+  --b0:#9aa9bd; --b1:#5e8fb8; --b2:#2e7d8c; --b3:#0e8a6b;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f1726; --surface:#17223a; --ink:#e8eef8; --muted:#9db0cc; --line:#2a3a58;
+         --accent:#2fc29c; --accent-ink:#bff0e1; --accent-soft:#12372f; --range:#f0b845; --danger:#ff8a80;
+         --b0:#7f90a8; --b1:#6fa3cf; --b2:#3fa0b0; --b3:#2fc29c; }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+header{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand span{color:var(--accent)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{font:inherit;font-weight:600;color:var(--muted);background:none;border:0;padding:8px 14px;border-radius:8px;cursor:pointer}
+nav button:hover{background:var(--bg)}
+nav button[aria-selected="true"]{color:var(--accent-ink);background:var(--accent-soft)}
+.status{margin-left:auto;font-size:13px;color:var(--muted)}
+.status b{color:var(--accent)}
+main{max-width:1120px;margin:0 auto;padding:24px 20px 60px}
+section[hidden]{display:none}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.025em;margin:0 0 4px;font-weight:800}
+h2{font-size:17px;margin:0 0 12px;font-weight:700;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 20px;max-width:62ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid2{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:20px;align-items:start}
+.grid-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+@media (max-width:480px){.grid-charts{grid-template-columns:1fr}}
+label,.lbl{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.field{margin-bottom:16px}
+input[type=number],select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{flex:1;margin:0;font-weight:600;text-align:center;padding:10px 6px;cursor:pointer;background:var(--bg);color:var(--muted);border-right:1px solid var(--line)}
+.seg label:last-child{border-right:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg input:checked+span{color:#fff}
+.seg label:has(input:checked){background:var(--accent);color:#fff}
+.seg label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:-3px}
+button.primary{font:inherit;font-weight:700;width:100%;padding:12px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+button.primary:hover{filter:brightness(.95)}
+button.primary:disabled{opacity:.6;cursor:wait}
+button.ghost{font:inherit;font-weight:600;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+.err{color:var(--danger);font-weight:600;margin-top:12px;min-height:1.4em}
+.empty{color:var(--muted);padding:40px 8px;text-align:center}
+.big{font-size:56px;line-height:1;font-weight:800;letter-spacing:-.04em;margin:4px 0 8px}
+.small{font-size:13px;color:var(--muted)}
+.chip{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:700;font-size:13px;background:var(--accent-soft);color:var(--accent-ink)}
+.note{border-left:3px solid var(--line);padding-left:12px;color:var(--muted);font-size:13px;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--muted);font-size:13px}
+td.num,th.num{text-align:right}
+tr.best td{background:var(--accent-soft);font-weight:700}
+.scroll{overflow-x:auto}
+.hbar{display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.hbar .track{background:var(--bg);border-radius:4px;height:16px;overflow:hidden}
+.hbar .fill{height:100%;background:var(--accent);border-radius:4px}
+.hbar .val{font-weight:700}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--muted);font-family:inherit;font-size:11px}
+svg .axis{stroke:var(--line);stroke-width:1}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.kpis{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 20px}
+.kpis div{min-width:110px}
+.kpis b{display:block;font-size:22px;letter-spacing:-.02em}
+.kpis span{font-size:13px;color:var(--muted)}
+ol.steps{padding-left:20px;margin:0}
+ol.steps li{margin:6px 0}
+code{background:var(--bg);padding:1px 6px;border-radius:4px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">Salary<span>Sense</span></div>
+    <nav role="tablist" aria-label="Pages">
+      <button role="tab" data-tab="predict" aria-selected="true">Predict</button>
+      <button role="tab" data-tab="insights" aria-selected="false">Data insights</button>
+      <button role="tab" data-tab="model" aria-selected="false">Model</button>
+      <button role="tab" data-tab="history" aria-selected="false">History</button>
+      <button role="tab" data-tab="how" aria-selected="false">How it works</button>
+    </nav>
+    <div class="status" id="status" aria-live="polite">Connecting to the model…</div>
+  </div>
+</header>
+
+<main>
+<!-- ============================ PREDICT ============================ -->
+<section id="tab-predict">
+  <h1>What is this profile worth?</h1>
+  <p class="lead">Enter a profile. The model estimates a yearly salary in US dollars, shows how sure it is, and places it in a salary band.</p>
+  <div class="grid2">
+    <form class="card" id="form" novalidate>
+      <div class="row2">
+        <div class="field"><label for="age">Age</label><input id="age" type="number" min="18" max="70" value="30" required></div>
+        <div class="field"><label for="exp">Years of experience</label><input id="exp" type="number" min="0" max="45" step="0.5" value="5" required></div>
+      </div>
+      <div class="field"><span class="lbl" id="gl">Gender</span><div class="seg" id="gender" role="radiogroup" aria-labelledby="gl"></div></div>
+      <div class="field"><label for="edu">Education level</label><select id="edu"></select></div>
+      <div class="field"><label for="job">Job title</label><select id="job"></select></div>
+      <button class="primary" id="go" type="submit">Predict salary</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+    <div class="card" id="result" aria-live="polite">
+      <div class="empty">Fill in the profile and press <b>Predict salary</b>.<br>Your result and the salary range will appear here.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ INSIGHTS ============================ -->
+<section id="tab-insights" hidden>
+  <h1>What the data says</h1>
+  <p class="lead">Summaries of the cleaned dataset the model learned from. Salaries are in US dollars.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid-charts">
+    <div class="card"><h2>How salaries are spread</h2><div id="c-hist"></div></div>
+    <div class="card"><h2>Average salary by years of experience</h2><div id="c-exp"></div></div>
+    <div class="card"><h2>Average salary by education</h2><div id="c-edu"></div></div>
+    <div class="card"><h2>Highest paying job titles</h2><div id="c-titles"></div><p class="small">Titles with at least 10 employees.</p></div>
+    <div class="card" style="grid-column:1/-1"><h2>K-Means salary bands</h2><div id="c-km" style="max-width:760px"></div><div class="legend" id="km-legend"></div></div>
+    <div class="card" style="grid-column:1/-1"><h2>What cleaning changed</h2><div class="scroll" id="clean"></div></div>
+  </div>
+</section>
+
+<!-- ============================ MODEL ============================ -->
+<section id="tab-model" hidden>
+  <h1>How good is the model?</h1>
+  <p class="lead">All scores come from 20% of employees the model never saw during training.</p>
+  <div class="grid-charts">
+    <div class="card" style="grid-column:1/-1"><h2>Model comparison</h2><div class="scroll" id="m-comp"></div><p class="small" id="m-params"></p></div>
+    <div class="card"><h2>Predicted vs actual salary</h2><div id="m-scatter"></div><p class="small">Points close to the diagonal are good predictions.</p></div>
+    <div class="card"><h2>What the model relies on</h2><div id="m-imp"></div><p class="small">Permutation importance: how much the score drops when a column is shuffled.</p></div>
+    <div class="card"><h2>The 80% range</h2><div id="m-int"></div></div>
+    <div class="card"><h2>Fairness check by gender</h2><div class="scroll" id="m-fair"></div></div>
+  </div>
+</section>
+
+<!-- ============================ HISTORY ============================ -->
+<section id="tab-history" hidden>
+  <h1>Prediction history</h1>
+  <p class="lead">Every prediction is saved in a local SQLite file.</p>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap">
+      <h2 style="margin:0">Latest predictions</h2><button class="ghost" id="clear">Clear history</button>
+    </div>
+    <div class="scroll" id="hist"></div>
+  </div>
+</section>
+
+<!-- ============================ HOW ============================ -->
+<section id="tab-how" hidden>
+  <h1>How it works</h1>
+  <p class="lead">From raw data to the number on the Predict page.</p>
+  <div class="grid-charts">
+    <div class="card"><h2>The pipeline</h2>
+      <ol class="steps">
+        <li>Clean the raw Kaggle-origin salary data: fix labels, remove duplicates and impossible salaries.</li>
+        <li>Fill any missing values, scale numbers and one-hot encode text.</li>
+        <li>Split 80% for training and 20% for testing.</li>
+        <li>Compare Linear Regression, a Decision Tree and a Random Forest; tune the forest with GridSearchCV.</li>
+        <li>Measure the typical percentage error to build the 80% range.</li>
+        <li>Group employees with K-Means to name the salary band.</li>
+      </ol>
+    </div>
+    <div class="card"><h2>Lab 14 concepts used</h2>
+      <table><thead><tr><th>Lab</th><th>Concept</th><th>File</th></tr></thead><tbody>
+        <tr><td>1</td><td>Preprocessing</td><td><code>train.py</code></td></tr>
+        <tr><td>2</td><td>Linear Regression</td><td><code>train.py</code></td></tr>
+        <tr><td>4</td><td>Decision Tree</td><td><code>train.py</code></td></tr>
+        <tr><td>5</td><td>Random Forest</td><td><code>train.py</code>, <code>app/main.py</code></td></tr>
+        <tr><td>10</td><td>K-Means</td><td><code>train.py</code></td></tr>
+        <tr><td>CLO-2</td><td>GridSearchCV and cross-validation</td><td><code>train.py</code></td></tr>
+      </tbody></table>
+    </div>
+    <div class="card" style="grid-column:1/-1"><h2>What to keep in mind</h2>
+      <p style="margin:0;max-width:75ch">The dataset has no country or company, and salaries are in US dollars. The result is an estimate for similar profiles in this dataset, not a job offer or a prediction for any one market.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const money = v => "$" + Math.round(v).toLocaleString("en-US");
+const k = v => v >= 1000 ? Math.round(v / 1000) + "k" : String(Math.round(v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const BAND_VARS = ["--b0", "--b1", "--b2", "--b3"];
+const bandColor = i => getComputedStyle(document.documentElement).getPropertyValue(BAND_VARS[i]).trim();
+let MODEL = null, ANALYTICS = null, loaded = {};
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed (" + r.status + ")");
+  return data;
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+function show(tab) {
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== "tab-" + tab);
+  if (tab === "insights") loadInsights();
+  if (tab === "model") loadModel();
+  if (tab === "history") loadHistory();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- chart helpers (plain SVG, no internet needed) ---------- */
+function ticks(a, b, n = 4) {
+  const raw = (b - a) / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), norm = raw / mag;
+  const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag, out = [];
+  for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + 1e-9; v += step) out.push(v);
+  return out;
+}
+function hbars(el, items, fmt = money, max) {
+  max = max || Math.max(...items.map(i => i.value));
+  el.innerHTML = items.map(i => `<div class="hbar"><span>${esc(i.label)}</span>
+    <div class="track"><div class="fill" style="width:${Math.max(2, i.value / max * 100)}%"></div></div>
+    <span class="val">${fmt(i.value)}</span></div>`).join("");
+}
+function columns(el, items, fmt = String) {
+  const W = 520, H = 220, L = 10, B = 30, T = 14, n = items.length, bw = (W - L * 2) / n, max = Math.max(...items.map(i => i.value));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  items.forEach((it, i) => {
+    const h = (H - B - T) * it.value / max, x = L + i * bw + 3;
+    s += `<rect x="${x}" y="${H - B - h}" width="${bw - 6}" height="${h}" rx="3" fill="var(--accent)"/>
+      <text x="${x + (bw - 6) / 2}" y="${H - B - h - 4}" text-anchor="middle">${fmt(it.value)}</text>
+      <text x="${x + (bw - 6) / 2}" y="${H - 10}" text-anchor="middle">${esc(it.label)}</text>`;
+  });
+  el.innerHTML = s + "</svg>";
+}
+function line(el, items, fmt = k) {
+  const W = 520, H = 220, L = 44, R = 12, B = 30, T = 14, max = Math.max(...items.map(i => i.value)) * 1.1;
+  const x = i => L + (W - L - R) * i / (items.length - 1), y = v => T + (H - T - B) * (1 - v / max);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  ticks(0, max).forEach(v => { s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; });
+  s += `<polyline fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" points="${items.map((it, i) => x(i) + "," + y(it.value)).join(" ")}"/>`;
+  items.forEach((it, i) => s += `<circle cx="${x(i)}" cy="${y(it.value)}" r="4" fill="var(--accent)"/><text x="${x(i)}" y="${H - 10}" text-anchor="middle">${esc(it.label.replace(" yrs", ""))}</text>`);
+  el.innerHTML = s + `</svg>`;
+}
+function scatter(el, pts, o) {
+  const W = 520, H = 340, L = 50, R = 12, B = 40, T = 26;
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const x0 = o.x0 ?? Math.min(...xs), x1 = o.x1 ?? Math.max(...xs), y0 = o.y0 ?? Math.min(...ys), y1 = o.y1 ?? Math.max(...ys);
+  const X = v => L + (W - L - R) * (v - x0) / (x1 - x0), Y = v => T + (H - T - B) * (1 - (v - y0) / (y1 - y0));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  ticks(y0, y1).forEach(v => { s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${k(v)}</text>`; });
+  ticks(x0, x1).forEach(v => { s += `<text x="${X(v)}" y="${H - 20}" text-anchor="middle">${o.xfmt ? o.xfmt(v) : Math.round(v)}</text>`; });
+  if (o.diagonal) s += `<line x1="${X(x0)}" y1="${Y(y0)}" x2="${X(x1)}" y2="${Y(y1)}" stroke="var(--range)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  pts.forEach(p => s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3.2" fill="${p.c || "var(--accent)"}" fill-opacity=".65"/>`);
+  s += `<text x="${(L + W) / 2}" y="${H - 4}" text-anchor="middle">${o.xl}</text><text x="${L}" y="12">${o.yl}</text></svg>`;
+  el.innerHTML = s;
+}
+
+/* ---------- predict ---------- */
+async function init() {
+  try {
+    const [h, opt, m] = await Promise.all([api("/api/health"), api("/api/options"), api("/api/model")]);
+    MODEL = m;
+    $("#status").innerHTML = `Model ready, R² <b>${m.final.R2.toFixed(2)}</b>`;
+    $("#gender").innerHTML = opt.genders.map((g, i) => `<label><input type="radio" name="gender" value="${esc(g)}" ${i === 0 ? "checked" : ""}><span>${esc(g)}</span></label>`).join("");
+    $("#edu").innerHTML = opt.educations.map(e => `<option ${e === "Bachelor's" ? "selected" : ""}>${esc(e)}</option>`).join("");
+    $("#job").innerHTML = opt.job_titles.map(t => `<option ${t === "Software Engineer" ? "selected" : ""}>${esc(t)}</option>`).join("");
+    $("#age").min = opt.age[0]; $("#age").max = opt.age[1]; $("#exp").max = opt.experience[1];
+  } catch (e) {
+    $("#status").textContent = "Model not ready. Run python train.py and restart.";
+    $("#err").textContent = "The model is not available: " + e.message;
+  }
+}
+$("#form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  $("#err").textContent = "";
+  const body = { age: +$("#age").value, experience: +$("#exp").value,
+    gender: document.querySelector("input[name=gender]:checked")?.value, education: $("#edu").value, job_title: $("#job").value };
+  if (!body.age || body.age < 18) return $("#err").textContent = "Enter an age of 18 or more.";
+  if (body.experience < 0 || isNaN(body.experience)) return $("#err").textContent = "Enter years of experience (0 or more).";
+  const btn = $("#go"); btn.disabled = true; btn.textContent = "Predicting…";
+  try { renderResult(await api("/api/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })); loaded.history = false; }
+  catch (e) { $("#err").textContent = e.message; }
+  finally { btn.disabled = false; btn.textContent = "Predict salary"; }
+});
+function ruler(r) {
+  const km = MODEL.kmeans;
+  const lo = Math.floor(Math.min(...km.bands.map(b => b.min_salary)) / 10000) * 10000;
+  const hi = Math.ceil(Math.max(...km.bands.map(b => b.max_salary)) / 10000) * 10000, W = 640;
+  const L = 24, X = v => L + (W - 2 * L) * (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo);
+  const active = km.names.indexOf(r.band);
+  let s = `<svg viewBox="0 0 ${W} 132" role="img" aria-label="Predicted salary ${money(r.predicted_salary)} with range ${money(r.lower)} to ${money(r.upper)}">
+    <text x="${X(r.lower)}" y="22" text-anchor="middle">${money(r.lower)}</text><text x="${X(r.upper)}" y="22" text-anchor="middle">${money(r.upper)}</text>
+    <rect x="${X(r.lower)}" y="32" width="${X(r.upper) - X(r.lower)}" height="18" rx="9" fill="var(--range)" fill-opacity=".85"/>
+    <line x1="${X(r.predicted_salary)}" x2="${X(r.predicted_salary)}" y1="26" y2="82" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="${X(r.predicted_salary)}" cy="41" r="7" fill="var(--ink)"/>
+    <line class="axis" x1="${L}" x2="${W - L}" y1="82" y2="82" stroke-width="2"/>`;
+  for (let v = Math.ceil(lo / 50000) * 50000; v <= hi; v += 50000) s += `<line class="axis" x1="${X(v)}" x2="${X(v)}" y1="78" y2="86"/><text x="${X(v)}" y="100" text-anchor="middle">${k(v)}</text>`;
+  km.names.forEach((n, i) => { const c = km.bands[i].mean_salary;
+    s += `<circle cx="${X(c)}" cy="82" r="${i === active ? 8 : 5}" fill="${bandColor(i)}" stroke="var(--surface)" stroke-width="2"/>
+      <text x="${X(c)}" y="122" text-anchor="middle" style="${i === active ? "fill:var(--ink);font-weight:700" : ""}">${esc(n.replace(" pay", ""))}</text>`; });
+  return s + `</svg>`;
+}
+function renderResult(r) {
+  const ci = Math.round(r.interval_level * 100);
+  $("#result").innerHTML = `
+    <div class="small">Estimated yearly salary</div>
+    <div class="big">${money(r.predicted_salary)}</div>
+    <p style="margin:0 0 12px">${ci}% of similar cases fall between <b>${money(r.lower)}</b> and <b>${money(r.upper)}</b>.</p>
+    ${ruler(r)}
+    <div class="legend"><span><i style="background:var(--range)"></i>${ci}% range</span><span><i style="background:var(--ink)"></i>Prediction</span><span>Coloured dots on the axis mark the average salary of each K-Means band.</span></div>
+    <p style="margin:14px 0 0">Salary band: <span class="chip">${esc(r.band)}</span></p>
+    <div class="note">On people the model had never seen, its error averaged about ${r.model_error_pct != null ? r.model_error_pct.toFixed(0) + "% of the real salary" : money(r.model_mae)} (R² ${r.model_r2.toFixed(2)}). Treat this as an estimate from a public US-dollar dataset, not as a job offer.</div>`;
+}
+
+/* ---------- insights ---------- */
+async function loadInsights() {
+  if (loaded.insights) return;
+  ANALYTICS = await api("/api/analytics");
+  const a = ANALYTICS, q = a.kpi;
+  $("#kpis").innerHTML = [[q.rows.toLocaleString(), "employees after cleaning"], [money(q.mean_salary), "average salary"], [money(q.median_salary), "median salary"], [q.job_titles, "job titles"]]
+    .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+  columns($("#c-hist"), a.salary_histogram.map(b => ({ label: b.label.replace("k", ""), value: b.count })));
+  line($("#c-exp"), a.salary_by_experience);
+  hbars($("#c-edu"), a.salary_by_education);
+  hbars($("#c-titles"), a.top_job_titles);
+  scatter($("#c-km"), a.kmeans_sample.map(p => ({ x: p.x, y: p.y, c: bandColor(p.band) })), { xl: "Years of experience", yl: "Salary (USD)", x0: 0 });
+  $("#km-legend").innerHTML = a.bands.map((b, i) => `<span><i style="background:${bandColor(i)}"></i>${esc(b.name)}: ${b.count} people, average ${money(b.mean_salary)}</span>`).join("");
+  const c = a.cleaning;
+  $("#clean").innerHTML = `<table><thead><tr><th>Step</th><th class="num">Rows affected</th></tr></thead><tbody>
+    <tr><td>Raw rows in the file</td><td class="num">${c.rows_raw.toLocaleString()}</td></tr>
+    <tr><td>Removed: missing salary</td><td class="num">${c.dropped_missing_salary}</td></tr>
+    <tr><td>Removed: exact duplicate rows</td><td class="num">${c.dropped_duplicates.toLocaleString()}</td></tr>
+    <tr><td>Removed: salary below $10,000 (entry errors)</td><td class="num">${c.dropped_salary_below_10000}</td></tr>
+    <tr><td>Education spellings merged</td><td class="num">${c.education_labels_before} into ${c.education_labels_after}</td></tr>
+    <tr><td>Job titles grouped (rare ones become “Other”)</td><td class="num">${c.job_titles_before} into ${c.job_titles_after}</td></tr>
+    <tr><td><b>Rows used for the model</b></td><td class="num"><b>${c.rows_clean.toLocaleString()}</b></td></tr></tbody></table>`;
+  loaded.insights = true;
+}
+
+/* ---------- model ---------- */
+async function loadModel() {
+  if (loaded.model) return;
+  const m = MODEL || await api("/api/model"), best = m.comparison.length - 1;
+  const hasPct = m.comparison.every(r => r.avg_error_pct !== undefined);   // old trained models only have dollars
+  $("#m-comp").innerHTML = `<table><thead><tr><th>Model</th>` +
+    (hasPct ? `<th class="num">Average error</th><th class="num">Typical error</th><th class="num">People within 10%</th>` : `<th class="num">Typical error (MAE)</th><th class="num">RMSE</th>`) +
+    `<th class="num">R² on test</th><th class="num">Cross-validated R²</th></tr></thead><tbody>` +
+    m.comparison.map((r, i) => `<tr class="${i === best ? "best" : ""}"><td>${esc(r.model)}</td>` +
+      (hasPct ? `<td class="num">${r.avg_error_pct.toFixed(1)}%</td><td class="num">${r.typical_error_pct.toFixed(1)}%</td><td class="num">${r.within_10pct}%</td>`
+              : `<td class="num">${money(r.MAE)}</td><td class="num">${money(r.RMSE)}</td>`) +
+      `<td class="num">${r.R2.toFixed(3)}</td><td class="num">${r.cv_r2_mean.toFixed(3)} ± ${r.cv_r2_std.toFixed(3)}</td></tr>`).join("") + `</tbody></table>` +
+    (hasPct ? `<p class="small" style="margin:12px 0 0"><b>Average error:</b> how far the prediction is from the real salary, as a share of that salary, averaged over all test people. <b>Typical error:</b> the same for the middle person (less affected by a few big mistakes). <b>People within 10%:</b> share of people whose prediction was within 10% of their real salary.</p>` : "");
+  $("#m-params").textContent = "Deployed model (highlighted) uses: " + Object.entries(m.best_params).map(([a, b]) => a + " = " + (b === null ? "no limit" : b)).join(", ") + ". Trained " + m.trained_at + ".";
+  const pts = m.scatter.map(p => ({ x: p.actual, y: p.pred })), lo = Math.min(...pts.map(p => Math.min(p.x, p.y))), hi = Math.max(...pts.map(p => Math.max(p.x, p.y)));
+  scatter($("#m-scatter"), pts, { xl: "Actual salary", yl: "Predicted salary", x0: lo, x1: hi, y0: lo, y1: hi, diagonal: true, xfmt: k });
+  const label = { age: "Age", experience: "Years of experience", gender: "Gender", education: "Education", job_title: "Job title" };
+  hbars($("#m-imp"), Object.entries(m.importance).map(([n, v]) => ({ label: label[n] || n, value: v })), v => (v * 100).toFixed(0) + "%");
+  const iv = m.interval;
+  $("#m-int").innerHTML = `<p style="margin:0 0 8px">The model’s percentage error was measured on training data it had not fitted (5-fold cross-validation). The middle 80% of errors ran from <b>${(iv.rel_q10 * 100).toFixed(1)}%</b> to <b>+${(iv.rel_q90 * 100).toFixed(1)}%</b>.</p>
+    <p style="margin:0 0 8px">Every prediction is shown with that range around it.</p>
+    <p style="margin:0">Check on unseen test people: the real salary landed inside the range <b>${(iv.test_coverage * 100).toFixed(1)}%</b> of the time (target 80%).</p>`;
+  $("#m-fair").innerHTML = `<table><thead><tr><th>Gender</th><th class="num">Test rows</th><th class="num">Avg actual</th><th class="num">Avg predicted</th><th class="num">Avg error</th></tr></thead><tbody>` +
+    m.fairness.map(f => `<tr><td>${esc(f.gender)}</td><td class="num">${f.n}</td><td class="num">${money(f.mean_actual)}</td><td class="num">${money(f.mean_pred)}</td><td class="num">${f.mean_error_pct}%</td></tr>`).join("") +
+    `</tbody></table><p class="small">A group’s error close to zero means the model is not systematically over- or under-predicting it. Groups under 15 test rows are left out.</p>`;
+  loaded.model = true;
+}
+
+/* ---------- history ---------- */
+async function loadHistory() {
+  const rows = await api("/api/history?limit=30");
+  $("#hist").innerHTML = rows.length ? `<table><thead><tr><th>Time</th><th>Job title</th><th class="num">Age</th><th class="num">Exp.</th><th>Education</th><th class="num">Predicted</th><th>Band</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${esc(r.created_at)}</td><td>${esc(r.job_title)}</td><td class="num">${r.age}</td><td class="num">${r.experience}</td><td>${esc(r.education)}</td><td class="num"><b>${money(r.predicted)}</b></td><td>${esc(r.band)}</td></tr>`).join("") + `</tbody></table>`
+    : `<div class="empty">No predictions yet. Make one on the Predict page and it will show up here.</div>`;
+}
+$("#clear").addEventListener("click", async () => { await api("/api/history", { method: "DELETE" }); loadHistory(); });
+
+init();
+</script>
+</body>
+</html>
